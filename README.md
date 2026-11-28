@@ -1,6 +1,6 @@
 # 💣 DEFUSE THE Q!
 
-**Game Defusal Bom Kooperatif Fisik-Digital untuk Arduino UNO Q (Tanpa Memerlukan Perangkat Keras Tambahan!)**
+**Physical-Digital Cooperative Bomb Defusal Game for Arduino UNO Q**
 
 > Dibuat untuk **Hack Days di Pekanbaru** — memanfaatkan **Arsitektur Dual-Brain Arduino UNO Q** (`Linux MPU` + `STM32 MCU` melalui `Arduino_RouterBridge`) dan **Google Gemini 2.5 Flash**.
 
