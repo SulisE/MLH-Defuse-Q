@@ -1,70 +1,87 @@
 # 💣 DEFUSE THE Q!
 
-**Co-op Physical-Digital Bomb Defusal Game for Arduino UNO Q (Zero Extra Hardware Required!)**
+**Game Defusal Bom Kooperatif Fisik-Digital untuk Arduino UNO Q (Tanpa Memerlukan Perangkat Keras Tambahan!)**
 
-> Built for **Hack Days in Pekanbaru** — featuring **Arduino UNO Q Dual-Brain Architecture** (`Linux MPU` + `STM32 MCU` via `Arduino_RouterBridge`) and **Google Gemini 2.5 Flash**.
+> Dibuat untuk **Hack Days di Pekanbaru** — memanfaatkan **Arsitektur Dual-Brain Arduino UNO Q** (`Linux MPU` + `STM32 MCU` melalui `Arduino_RouterBridge`) dan **Google Gemini 2.5 Flash**.
 
-One player (**Defuser**) looks at the physical **Arduino UNO Q** on the table (its **8×13 LED Matrix** and **LED3/LED4 RGB LEDs**) and describes what they see out loud. Meanwhile, 1–4 teammates/judges (**Experts**) open the **Classified Defusal Manual** on their phones and deduce which wire to cut, PIN to enter, or frequency to press before the timer hits `00:00`!
+Satu pemain (**Defuser**) melihat perangkat **Arduino UNO Q** secara langsung di atas meja (termasuk **Matriks LED 8×13** dan **LED RGB LED3/LED4**) lalu menjelaskan apa yang dilihatnya dengan suara lantang.
+
+Sementara itu, 1–4 rekan tim/juri lainnya (**Experts**) membuka **Manual Penjinakan Rahasia** melalui ponsel mereka untuk menganalisis petunjuk dan menentukan kabel mana yang harus dipotong, PIN apa yang harus dimasukkan, atau frekuensi mana yang harus ditekan sebelum waktu mencapai `00:00`!
 
 ---
 
-## 🏗️ Dual-Brain Architecture
+## 🏗️ Arsitektur Dual-Brain
 
 ```mermaid
 flowchart LR
-    Phones["📱 Players / Judges Browsers\n(Defuser • Expert Manual • Judge)"] <-->|HTTP Polling :8000| MPU["🧠 Qualcomm Linux MPU\npython/main.py"]
-    MPU <-->|REST JSON| Gemini["✨ Google Gemini 2.5 Flash\nMissions • Riddles • Debriefs"]
+    Phones["📱 Browser Pemain / Juri\n(Defuser • Manual Expert • Juri)"] <-->|HTTP Polling :8000| MPU["🧠 Qualcomm Linux MPU\npython/main.py"]
+    MPU <-->|REST JSON| Gemini["✨ Google Gemini 2.5 Flash\nMisi • Teka-teki • Evaluasi"]
     MPU -->|Arduino_RouterBridge RPC| MCU["⚡ STM32U585 Real-Time MCU\nsketch/sketch.ino"]
-    MCU --> Matrix["🟦 Onboard 8×13 LED Matrix\nGlyphs + Blink + Strike Pixels"]
-    MCU --> RGB["🌈 Onboard RGB LEDs\nLED3 & LED4 (Active Low)"]
+    MCU --> Matrix["🟦 Matriks LED Bawaan 8×13\nSimbol + Kedipan + Piksel Serangan"]
+    MCU --> RGB["🌈 LED RGB Bawaan\nLED3 & LED4 (Active Low)"]
 ```
 
 ---
 
-## ✨ Why It Exclusively Needs Arduino UNO Q (With 0 Extra Sensors)
+## ✨ Mengapa Game Ini Secara Khusus Membutuhkan Arduino UNO Q (Tanpa 0 Sensor Tambahan)?
 
-- **No breadboard, wires, or extra modules needed** — uses only the UNO Q's onboard **8×13 LED Matrix**, **LED3 & LED4 RGB LEDs**, **Wi-Fi 5**, and **Linux MPU**.
-- **True Dual-Brain Split:** Linux MPU hosts the multiplayer web UI and calls **Gemini API**, while STM32 MCU drives deterministic blink rates (`STEADY` vs `FAST_PULSE` vs `STRIKE_FLASH`) and matrix symbols via `Arduino_RouterBridge`.
-- **Automatic Simulator Fallback:** When run on a laptop without UNO Q hardware, `python/main.py` activates a live **8×13 Matrix + RGB Hardware Mirror** in the browser so you can develop, test, and demo anywhere.
+- **Tidak membutuhkan breadboard, kabel, atau modul tambahan** — hanya menggunakan komponen bawaan UNO Q, yaitu **Matriks LED 8×13**, **LED RGB LED3 & LED4**, **Wi-Fi 5**, dan **Linux MPU**.
+- **Pembagian Tugas Dual-Brain yang Sesungguhnya:** Linux MPU menjalankan antarmuka web multiplayer dan memanggil **Gemini API**, sedangkan STM32 MCU mengendalikan kecepatan kedipan secara presisi (`STEADY` vs `FAST_PULSE` vs `STRIKE_FLASH`) serta simbol matriks melalui `Arduino_RouterBridge`.
+- **Fallback Simulator Otomatis:** Ketika dijalankan di laptop tanpa perangkat keras UNO Q, `python/main.py` akan mengaktifkan **Hardware Mirror Matriks 8×13 + RGB** secara langsung di browser. Dengan demikian, kamu tetap bisa mengembangkan, menguji, dan mendemonstrasikan game ini di mana saja.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Panduan Memulai dengan Cepat
 
-### Option 1: Run on Arduino UNO Q (Arduino App Lab / Linux MPU)
+### Opsi 1: Jalankan di Arduino UNO Q (Arduino App Lab / Linux MPU)
 
-1. Copy this entire folder to your Arduino UNO Q (or open it as an App in **Arduino App Lab**).
-2. *(Optional)* Set your Gemini API key in the environment (or enter it in the in-app **⚙️ Gemini Key** modal):
+1. Salin seluruh folder proyek ini ke Arduino UNO Q (atau buka sebagai aplikasi di **Arduino App Lab**).
+2. *(Opsional)* Atur API Key Gemini melalui environment variable atau masukkan langsung melalui jendela **⚙️ Gemini Key** di dalam aplikasi:
+
    ```bash
    export GEMINI_API_KEY="your-google-ai-studio-key"
    ```
-3. Launch via **Arduino App Lab** (automatically compiles `sketch/sketch.ino` to the STM32 MCU and runs `python/main.py` on the Linux MPU).
-4. Have players connect to the same Wi-Fi and open `http://<UNO_Q_IP>:8000` on their phones:
-   - **Defuser** taps `🔧 DEFUSER` (and can check **Hide Mirror** to use the real UNO Q board!).
-   - **Experts** tap `📖 EXPERT MANUAL`.
 
-### Option 2: Test / Preview Locally on Laptop
+3. Jalankan melalui **Arduino App Lab** (secara otomatis mengompilasi `sketch/sketch.ino` ke STM32 MCU dan menjalankan `python/main.py` pada Linux MPU).
+4. Pastikan semua pemain terhubung ke jaringan Wi-Fi yang sama, lalu buka alamat berikut melalui browser ponsel:
 
-Requires only **Python 3** (zero third-party pip packages):
+   ```text
+   http://<UNO_Q_IP>:8000
+   ```
+
+   - **Defuser** memilih `🔧 DEFUSER` (dan dapat mencentang **Hide Mirror** untuk menggunakan papan UNO Q fisik secara langsung!).
+   - **Experts** memilih `📖 EXPERT MANUAL`.
+
+### Opsi 2: Pengujian / Pratinjau Lokal di Laptop
+
+Hanya membutuhkan **Python 3** (tanpa memerlukan paket pihak ketiga melalui pip):
 
 ```bash
 python python/main.py
 ```
 
-Then open `http://127.0.0.1:8000` in your browser and switch to **`👁️ JUDGE / ALL`** to preview Hardware Mirror + Defuser Console + Expert Manual side-by-side.
+Kemudian buka alamat berikut di browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+Pilih mode **`👁️ JUDGE / ALL`** untuk melihat Hardware Mirror, Konsol Defuser, dan Manual Expert secara berdampingan.
 
 ---
 
-## 🎮 Modules Included
+## 🎮 Modul yang Tersedia
 
-1. **Wire Matrix:** Cut `RED`, `BLUE`, `GREEN`, or `YELLOW` based on Matrix Glyph, `LED3` color, and blink speed.
-2. **Cipher Keypad:** Enter the 3-digit override PIN decoded from Matrix Glyph, blink speed, and `LED4` color.
-3. **Resonance Sync:** Match `LED3 + LED4` color pair and press `ALPHA / BETA / GAMMA / OMEGA` on an **EVEN** or **ODD** timer second.
-4. **Gemini AI Lock:** Solve a dynamic riddle generated by **Google Gemini 2.5 Flash** tied to the live board state.
+1. **Wire Matrix (Matriks Kabel):** Potong kabel `RED`, `BLUE`, `GREEN`, atau `YELLOW` berdasarkan simbol Matriks LED, warna `LED3`, dan kecepatan kedipannya.
+2. **Cipher Keypad (Keypad Sandi):** Masukkan PIN override 3 digit yang diperoleh dengan menerjemahkan simbol Matriks LED, kecepatan kedipan, dan warna `LED4`.
+3. **Resonance Sync (Sinkronisasi Resonansi):** Cocokkan pasangan warna `LED3 + LED4`, lalu tekan `ALPHA / BETA / GAMMA / OMEGA` pada detik timer yang **GENAP (EVEN)** atau **GANJIL (ODD)**.
+4. **Gemini AI Lock (Kunci AI Gemini):** Pecahkan teka-teki dinamis yang dihasilkan oleh **Google Gemini 2.5 Flash** berdasarkan kondisi papan secara langsung.
 
 ---
 
-## 🧪 Run Tests
+## 🧪 Menjalankan Pengujian
+
+Gunakan perintah berikut untuk menjalankan seluruh pengujian:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -72,6 +89,6 @@ python -m unittest discover -s tests -v
 
 ---
 
-## 📄 License
+## 📄 Lisensi
 
-MIT License — see [LICENSE](LICENSE).
+MIT License — lihat file [LICENSE](LICENSE).
