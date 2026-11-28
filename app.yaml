@@ -1,0 +1,5 @@
+name: "Defuse the Q!"
+description: "Co-op physical-digital bomb defusal party game powered by Arduino UNO Q Dual-Brain (8x13 LED Matrix + 4 RGB LEDs) and Google Gemini AI."
+icon: "💣"
+ports:
+  - 8000

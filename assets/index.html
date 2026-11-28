@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEFUSE THE Q! — Arduino UNO Q Co-op Bomb Defusal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">💣</span>
+        <div>
+          <h1>DEFUSE THE Q!</h1>
+          <div class="brand-meta">
+            <span class="pill" id="pill-hw-mode">SIMULATOR</span>
+            <span class="pill" id="pill-ai-mode">GEMINI FALLBACK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-tabs" role="tablist">
+        <button class="tab-btn active" data-role="defuser" id="tab-defuser">🔧 PENJINAH</button>
+        <button class="tab-btn" data-role="expert" id="tab-expert">📖 MANUAL AHLI</button>
+        <button class="tab-btn" data-role="judge" id="tab-judge">👁️ JURI / SEMUA</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-sound-toggle">🔊 Sound ON</button>
+        <button class="btn btn-ghost btn-sm" id="btn-settings">⚙️ Gemini Key</button>
+      </div>
+    </header>
+
+    <!-- MISSION STATUS STRIP -->
+    <section class="status-strip">
+      <div class="timer-block">
+        <div class="strip-label">TIMER DETONASI</div>
+        <div class="timer-digits" id="timer-display">01:30</div>
+      </div>
+
+      <div class="mission-info">
+        <div class="codename" id="mission-codename">SIAGA — SIAP UNTUK DIPASANG</div>
+        <div class="taunt" id="mission-taunt">Buka URL ini di HP para Ahli, pilih peran, dan Pasang Bomnya!</div>
+        <div class="event-banner" id="event-banner">Sistem siap.</div>
+      </div>
+
+      <div class="strikes-block">
+        <div class="strip-label">KESALAHAN</div>
+        <div class="strikes-row" id="strikes-row">
+          <span class="strike-pip">✕</span>
+          <span class="strike-pip">✕</span>
+          <span class="strike-pip">✕</span>
+        </div>
+        <div class="module-progress" id="module-progress">MODUL: 0 / 0</div>
+      </div>
+    </section>
+
+    <!-- MISSION CONTROLS BAR (ARM / DIFFICULTY / RESET) -->
+    <section class="mission-controls">
+      <div class="control-group">
+        <label for="difficulty-select">TINGKAT KESULITAN:</label>
+        <select id="difficulty-select">
+          <option value="training">Latihan (120d • 3 Modul)</option>
+          <option value="standard" selected>Standar (90d • 4 Modul)</option>
+          <option value="chaos">Kekacauan (75d • 5 Modul)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <button class="btn btn-danger" id="btn-arm">⚡ PASANG BOM (MISI BARU)</button>
+        <button class="btn btn-ghost" id="btn-reset">🔄 RESET</button>
+      </div>
+    </section>
+
+    <!-- RESULT / DEBRIEF BANNER (SHOWN ON WIN OR BOOM) -->
+    <section class="debrief-banner hidden" id="debrief-banner">
+      <div class="debrief-badge" id="debrief-badge">DIJINAKKAN!</div>
+      <p class="debrief-text" id="debrief-text"></p>
+    </section>
+
+    <!-- MAIN WORKSPACE GRID -->
+    <main class="main-grid">
+      <!-- HARDWARE MIRROR (ARDUINO UNO Q 8x13 MATRIX + LED3/LED4) -->
+      <section class="panel hardware-panel" id="panel-hardware">
+        <div class="panel-head">
+          <div>
+            <h2>ARDUINO UNO Q HARDWARE</h2>
+            <span class="sub" id="hw-readout">8×13 Matrix • LED3 &amp; LED4</span>
+          </div>
+          <label class="mirror-toggle">
+            <input type="checkbox" id="toggle-hide-mirror" />
+            <span>Sembunyikan Mirror (Lihat Board Asli)</span>
+          </label>
+        </div>
+
+        <div class="hardware-body" id="hardware-body">
+          <div class="unoq-board-card">
+            <div class="board-label-row">
+              <span>STM32U585 + 8×13 MATRIX</span>
+              <span class="pulse-badge" id="hw-pulse-badge">SLOW_PULSE</span>
+            </div>
+            <div class="led-matrix" id="led-matrix" aria-label="8 by 13 LED Matrix"></div>
+            <div class="board-footer-leds">
+              <div class="rgb-pod">
+                <div class="rgb-dot" id="led3-dot"></div>
+                <span>LED3: <strong id="led3-name">CYAN</strong></span>
+              </div>
+              <div class="rgb-pod">
+                <div class="rgb-dot" id="led4-dot"></div>
+                <span>LED4: <strong id="led4-name">BLUE</strong></span>
+              </div>
+              <div class="rgb-pod">
+                <span class="glyph-tag">GLYPH: <strong id="glyph-name">IDLE</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hardware-hidden-msg hidden" id="hardware-hidden-msg">
+          👁️ Mirror Disembunyikan — Lihat <strong>Arduino UNO Q</strong> fisik di meja dan deskripsikan Matrix 8×13 + LED RGB-nya ke para Ahli!
+        </div>
+      </section>
+
+      <!-- DEFUSER CONSOLE -->
+      <section class="panel defuser-panel" id="panel-defuser">
+        <div class="panel-head">
+          <h2>🔧 KONSOL PENJINAH</h2>
+          <span class="active-mod-pill" id="defuser-active-pill">STANDBY</span>
+        </div>
+
+        <div class="modules-grid">
+          <!-- MODULE A: WIRE MATRIX -->
+          <div class="mod-card" data-kind="wire_matrix" id="card-wire_matrix">
+            <div class="mod-title">KABEL MATRIX</div>
+            <p class="mod-desc">Potong kabel yang tepat sesuai instruksi Para Ahli.</p>
+            <div class="wire-grid">
+              <button class="wire-btn wire-red" data-action="wire_matrix" data-val="RED">✂️ MERAH</button>
+              <button class="wire-btn wire-blue" data-action="wire_matrix" data-val="BLUE">✂️ BIRU</button>
+              <button class="wire-btn wire-green" data-action="wire_matrix" data-val="GREEN">✂️ HIJAU</button>
+              <button class="wire-btn wire-yellow" data-action="wire_matrix" data-val="YELLOW">✂️ KUNING</button>
+            </div>
+          </div>
+
+          <!-- MODULE B: CIPHER KEYPAD -->
+          <div class="mod-card" data-kind="cipher_keypad" id="card-cipher_keypad">
+            <div class="mod-title">KEYPAD SANDI</div>
+            <div class="pin-screen" id="pin-screen">_ _ _</div>
+            <div class="keypad-grid">
+              <button class="kp-btn" data-digit="1">1</button>
+              <button class="kp-btn" data-digit="2">2</button>
+              <button class="kp-btn" data-digit="3">3</button>
+              <button class="kp-btn" data-digit="4">4</button>
+              <button class="kp-btn" data-digit="5">5</button>
+              <button class="kp-btn" data-digit="6">6</button>
+              <button class="kp-btn" data-digit="7">7</button>
+              <button class="kp-btn" data-digit="8">8</button>
+              <button class="kp-btn" data-digit="9">9</button>
+              <button class="kp-btn kp-clr" id="btn-pin-clear">CLR</button>
+              <button class="kp-btn kp-ok" id="btn-pin-submit">OK</button>
+            </div>
+          </div>
+
+          <!-- MODULE C: RESONANCE SYNC -->
+          <div class="mod-card" data-kind="frequency_sync" id="card-frequency_sync">
+            <div class="mod-title">SINKRONISASI RESONANSI</div>
+            <p class="mod-desc">Tekan saluran saat digit timer sesuai!</p>
+            <div class="freq-grid">
+              <button class="freq-btn" data-action="frequency_sync" data-val="ALPHA">α ALPHA</button>
+              <button class="freq-btn" data-action="frequency_sync" data-val="BETA">β BETA</button>
+              <button class="freq-btn" data-action="frequency_sync" data-val="GAMMA">γ GAMMA</button>
+              <button class="freq-btn" data-action="frequency_sync" data-val="OMEGA">Ω OMEGA</button>
+            </div>
+          </div>
+
+          <!-- MODULE D: GEMINI AI LOCK -->
+          <div class="mod-card" data-kind="gemini_riddle" id="card-gemini_riddle">
+            <div class="mod-title">✨ KUNCI GEMINI AI</div>
+            <p class="mod-desc">Pilih warna jawaban yang disimpulkan oleh Para Ahli.</p>
+            <div class="wire-grid">
+              <button class="wire-btn wire-red" data-action="gemini_riddle" data-val="RED">MERAH</button>
+              <button class="wire-btn wire-blue" data-action="gemini_riddle" data-val="BLUE">BIRU</button>
+              <button class="wire-btn wire-green" data-action="gemini_riddle" data-val="GREEN">HIJAU</button>
+              <button class="wire-btn wire-yellow" data-action="gemini_riddle" data-val="YELLOW">KUNING</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERT MANUAL PANEL -->
+      <section class="panel expert-panel hidden" id="panel-expert">
+        <div class="panel-head">
+          <h2>📖 MANUAL PENJINALAN RAHASIA</h2>
+          <span class="sub">JANGAN TUNJUKKAN LAYAR INI KE PENJINAH!</span>
+        </div>
+        <div class="manual-list" id="manual-list">
+          <div class="empty-manual">
+            Pasang misi untuk menerima manual rahasia bom ini!
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GEMINI SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ Pengaturan Google Gemini API</h3>
+        <button class="btn btn-ghost btn-sm" id="btn-close-settings">✕</button>
+      </div>
+      <p class="modal-desc">
+        Masukkan Gemini API Key untuk mengaktifkan Nama Misi AI, Teka-teki Bom Kustom, dan Debrief Pasca-Pertandingan (hanya disimpan di sesi browser kamu).
+      </p>
+      <input type="password" id="gemini-key-input" placeholder="AIza... (opsional — misi offline tetap bisa tanpa key)" />
+      <p class="modal-status" id="server-key-status">Memeriksa backend...</p>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="btn-save-settings">Simpan Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
